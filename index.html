@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Destiny 2 — Players Online</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --card: #131a2a;
+      --accent: #f5c542;
+      --text: #e6ebf5;
+      --muted: #8a94a8;
+      --line: #1f293d;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #16203a 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    header { text-align: center; margin-bottom: 40px; }
+    header h1 {
+      font-size: 2.4rem;
+      letter-spacing: 1px;
+    }
+    header h1 span { color: var(--accent); }
+    header p { color: var(--muted); margin-top: 8px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 30px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 26px;
+      text-align: center;
+    }
+    .card .label { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+    .card .value { font-size: 2.2rem; font-weight: 700; margin-top: 10px; color: var(--accent); }
+    .card .value small { font-size: 1rem; color: var(--text); }
+
+    .main-count {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 40px;
+      text-align: center;
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 30px;
+    }
+    .main-count .big {
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      background: #3fd16b;
+      border-radius: 50%;
+      margin-right: 8px;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+    button {
+      background: var(--accent);
+      color: #0a0e17;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform .15s;
+    }
+    button:hover { transform: scale(1.05); }
+    .updated { color: var(--muted); font-size: 0.8rem; margin-top: 14px; }
+    footer { color: var(--muted); font-size: 0.8rem; margin-top: 40px; text-align: center; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Destiny <span>2</span> — Players Online</h1>
+    <p>Acompanhe a quantidade de jogadores em tempo real (via Steam)</p>
+  </header>
+
+  <div class="main-count">
+    <div class="label" style="color:var(--muted);text-transform:uppercase;letter-spacing:1px;">
+      <span class="dot"></span>Jogando agora (Steam)
+    </div>
+    <div class="big" id="current">—</div>
+    <button onclick="loadData()">Atualizar</button>
+    <div class="updated" id="updated"></div>
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <div class="label">Pico 24h</div>
+      <div class="value" id="peak24">—</div>
+    </div>
+    <div class="card">
+      <div class="label">Pico de todos os tempos</div>
+      <div class="value" id="peakAll">—</div>
+    </div>
+    <div class="card">
+      <div class="label">Plataforma</div>
+      <div class="value"><small>Steam (PC)</small></div>
+    </div>
+  </div>
+
+  <footer>
+    Dados via <a href="https://steamcharts.com/app/1085660" target="_blank">SteamCharts</a> /
+    <a href="https://store.steampowered.com/app/1085660/" target="_blank">Steam</a>.
+    Os números refletem apenas jogadores de Steam.
+  </footer>
+
+  <script>
+    const APP_ID = 1085660; // Destiny 2 na Steam
+
+    function fmt(n) {
+      return n == null ? '—' : n.toLocaleString('pt-BR');
+    }
+
+    async function loadData() {
+      const el = document.getElementById('current');
+      el.textContent = '...';
+      try {
+        // API pública da Steam para número atual de jogadores
+        const url = `https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=${APP_ID}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const players = data?.response?.player_count;
+        el.textContent = fmt(players);
+        document.getElementById('updated').textContent =
+          'Atualizado: ' + new Date().toLocaleString('pt-BR');
+      } catch (e) {
+        el.textContent = 'Indisponível';
+        document.getElementById('updated').textContent =
+          'A Steam pode bloquear a chamada direta do navegador (CORS). ' +
+          'Abra via servidor local ou use uma extensão de CORS.';
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
